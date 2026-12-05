@@ -69,7 +69,18 @@ const NO_AD_PATHS = [
   ...GUIDES.filter((g) => g.noindex).map((g) => `/blog/${g.slug}/`),
 ];
 
-export default function SiteShell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
+export default function SiteShell({
+  lang,
+  children,
+  ads = true,
+}: {
+  lang: Lang;
+  children: React.ReactNode;
+  /** False for pages that must never carry ads. The 404 is the one caller: it renders
+   *  at whatever unknown path was requested, so NO_AD_PATHS cannot match it, and
+   *  AdSense does not allow ads on error pages. */
+  ads?: boolean;
+}) {
   return (
     <html
       lang={HTML_LANG[lang]}
@@ -90,7 +101,7 @@ export default function SiteShell({ lang, children }: { lang: Lang; children: Re
         <Analytics />
         {/* English only for now: the translations are machine-made and unreviewed, so no
             ads beside them until a native speaker has checked each language. */}
-        {lang === "en" && <AdSenseScript client={ADSENSE_CLIENT} skip={NO_AD_PATHS} />}
+        {ads && lang === "en" && <AdSenseScript client={ADSENSE_CLIENT} skip={NO_AD_PATHS} />}
       </body>
     </html>
   );

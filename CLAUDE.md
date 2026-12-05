@@ -42,9 +42,10 @@ its URL but renders only a meta-refresh and a link to the target, with the targe
 GitHub Pages can't send a 301. `what-is-ips-glow` and `backlight-bleed-vs-ips-glow` were folded
 into `what-is-backlight-bleed` this way; link to the keeper, never to a merged slug.
 
-**No ad script on noindexed pages or translated pages:** `AdSenseScript` (client) skips the paths
-the layout passes in, and `SiteShell` renders it only for English until the machine translations
-have been reviewed.
+**No ad script on noindexed pages, translated pages or the 404:** `AdSenseScript` (client) skips the
+paths the layout passes in, `SiteShell` renders it only for English until the machine translations
+have been reviewed, and `global-not-found.tsx` passes `ads={false}` (it renders at whatever unknown
+path was asked for, so a path list can't match it, and AdSense bars ads on error pages).
 The `google-adsense-account` meta tag still ships everywhere.
 
 **Tool pages carry a per-test "reading your results" section** from `src/lib/toolResults.ts`
