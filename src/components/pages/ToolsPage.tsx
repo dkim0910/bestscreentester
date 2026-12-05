@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ToolCard, { TOOL_GRID } from "@/components/ToolCard";
-import { toolsByCategory, type ToolCategory, INDEXED_TOOLS, NOVELTY_TOOLS } from "@/lib/tools";
+import { toolsByCategory, type ToolCategory, TEST_TOOLS, NOVELTY_TOOLS } from "@/lib/tools";
 import { pageMetadata } from "@/lib/seo";
 import { fmt, type Lang } from "@/i18n/config";
 import { getSite, getTools } from "@/i18n";
@@ -11,7 +11,7 @@ export function toolsMetadata(lang: Lang): Metadata {
   const meta = getSite(lang).meta;
   return pageMetadata({
     title: meta.toolsTitle,
-    description: fmt(meta.toolsDescription, { n: INDEXED_TOOLS.length }),
+    description: fmt(meta.toolsDescription, { n: TEST_TOOLS.length }),
     path: "/tools",
     lang,
   });
@@ -47,7 +47,7 @@ export default function ToolsPage({ lang }: { lang: Lang }) {
           </div>
         </section>
       ))}
-      {/* Pranks and the screensaver: not display tests, noindexed, and listed only here.
+      {/* Pranks and the screensaver: not display tests, and listed only here.
           They exist in English only, so the translated listings leave them out. */}
       {lang === "en" && (
         <section className="mt-14">

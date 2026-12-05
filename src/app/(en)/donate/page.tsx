@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { pageMetadata, SITE_NAME, OPERATOR_NAME } from "@/lib/seo";
-import { INDEXED_TOOLS } from "@/lib/tools";
+import { TEST_TOOLS } from "@/lib/tools";
 
 export const metadata: Metadata = pageMetadata({
   title: "Donate",
-  description: `Support ${SITE_NAME} and help keep all ${INDEXED_TOOLS.length} screen tests free for everyone — contributions go straight to hosting costs and development time.`,
+  description: `Support ${SITE_NAME} and help keep all ${TEST_TOOLS.length} screen tests free for everyone — contributions go straight to hosting costs and development time.`,
   path: "/donate",
 });
 
@@ -21,7 +21,7 @@ export default function DonatePage() {
       </h1>
       <p className="mb-10 leading-relaxed text-foreground/70">
         {SITE_NAME} is built and maintained by {OPERATOR_NAME}, a solo developer. Your donation helps cover
-        hosting and development time so all {INDEXED_TOOLS.length} screen tests can stay free for everyone.
+        hosting and development time so all {TEST_TOOLS.length} screen tests can stay free for everyone.
       </p>
 
       {/* Donation options */}

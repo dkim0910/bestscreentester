@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { INDEXED_TOOLS } from "@/lib/tools";
+import { INDEXED_TOOLS, TEST_TOOLS, type ToolDef } from "@/lib/tools";
 import { GUIDES } from "@/lib/guides";
 import { absoluteUrl, languageAlternates, PAGE_UPDATED, SITE_UPDATED } from "@/lib/seo";
 import { I18N_UPDATED, LOCALES } from "@/i18n/config";
@@ -24,12 +24,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Each tool carries its own date, like the guides below. Noindexed pages stay out:
   // a sitemap entry that says "index me" on a noindex page is a mixed signal.
-  const toolRoutes: MetadataRoute.Sitemap = INDEXED_TOOLS.map((t) => ({
+  const toolRoute = (t: ToolDef): MetadataRoute.Sitemap[number] => ({
     url: absoluteUrl(`/${t.slug}`),
     lastModified: t.updatedAt,
     changeFrequency: "monthly",
     priority: 0.8,
-  }));
+  });
+  const toolRoutes: MetadataRoute.Sitemap = TEST_TOOLS.map(toolRoute);
+  // An indexed novelty page (the screensaver) exists in English only: one entry, no
+  // language alternates.
+  const englishOnlyToolRoutes: MetadataRoute.Sitemap = INDEXED_TOOLS.filter((t) => t.novelty).map(toolRoute);
 
   // Guides carry their own dates, so lastmod reflects real content changes instead of
   // resetting to the build timestamp on every deploy.
@@ -46,7 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // A translation's lastmod is the later of its English page's date and the day the
   // translations were published: it can't be older than the translation itself.
   const translatable = [...staticRoutes.slice(0, 2), ...toolRoutes];
-  const paths = ["/", "/tools", ...INDEXED_TOOLS.map((t) => `/${t.slug}`)];
+  const paths = ["/", "/tools", ...TEST_TOOLS.map((t) => `/${t.slug}`)];
   const withAlternates = translatable.map((entry, i) => ({
     ...entry,
     alternates: { languages: languageAlternates(paths[i]) },
@@ -60,5 +64,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
-  return [...withAlternates, ...staticRoutes.slice(2), ...postRoutes, ...localized];
+  return [...withAlternates, ...englishOnlyToolRoutes, ...staticRoutes.slice(2), ...postRoutes, ...localized];
 }

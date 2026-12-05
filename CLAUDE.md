@@ -27,14 +27,18 @@ Note the non-obvious ones: `blooming-test`, `contrast-test`, `black-level-test`,
 **color**, not panel; `touch-screen-test` and `pwm-flicker-test` are **panel**; `screen-info`,
 `screen-size-calculator` and `screen-test-checklist` are **fun** ("Fun & Utilities").
 
-**Novelty pages are noindexed.** `fake-broken-screen`, `boot-screen-simulator`, `screensaver`
-(`noindex: true` in `tools.ts`) and the `harmless-screen-pranks` guide (`noindex: true` in
-`guides.ts`) get a `noindex, follow` robots meta via `pageMetadata({ noindex })` and are left out of
-the sitemap. The three tools are also left out of the homepage grid and appear only on the English
-`/tools` under "Just for fun"; the guide is still listed on `/blog` (the hub does not filter
-`noindex`) but is skipped by the guide pages' "Related guides". Use
-`INDEXED_TOOLS` (28) for public counts and listings, `TOOLS` (31) for routing. This was done for
-the AdSense "low value content" review. Two more guides (`what-causes-dead-pixels`,
+**Novelty pages, and which of them are noindexed.** `fake-broken-screen`,
+`boot-screen-simulator` and `screensaver` are novelty pages (`novelty: true` in `tools.ts`): left
+out of the homepage grid, the test counts and the translations, shown without the ad script, and
+listed only on the English `/tools` under "Just for fun". The two pranks also carry `noindex: true`,
+and so does the `harmless-screen-pranks` guide (`guides.ts`): a `noindex, follow` robots meta via
+`pageMetadata({ noindex })` and no sitemap entry. That was done for the AdSense "low value content"
+review (2026-11-19). **The screensaver is indexed again since 2026-12-05** (owner's call): 244 of
+the site's 331 Bing clicks in 28 days landed on it, and AdSense's refusal notice asks for visitor
+interest. It sits in the sitemap once, in English, with no language alternates. The guide is still
+listed on `/blog` (the hub does not filter `noindex`) but is skipped by the guide pages' "Related
+guides". Use `TEST_TOOLS` (28) for public counts, listings and translations, `INDEXED_TOOLS` (29) for
+what search engines may list, `TOOLS` (31) for routing. Two more guides (`what-causes-dead-pixels`,
 `how-to-clean-your-monitor-safely`) carry `noindex` for low search impressions and behave the same.
 
 **Merged guides forward to their keeper.** A guide with `mergedInto` (always with `noindex`) keeps
@@ -42,7 +46,7 @@ its URL but renders only a meta-refresh and a link to the target, with the targe
 GitHub Pages can't send a 301. `what-is-ips-glow` and `backlight-bleed-vs-ips-glow` were folded
 into `what-is-backlight-bleed` this way; link to the keeper, never to a merged slug.
 
-**No ad script on noindexed pages, translated pages or the 404:** `AdSenseScript` (client) skips the
+**No ad script on novelty pages, noindexed guides, translated pages or the 404:** `AdSenseScript` (client) skips the
 paths the layout passes in, `SiteShell` renders it only for English until the machine translations
 have been reviewed, and `global-not-found.tsx` passes `ads={false}` (it renders at whatever unknown
 path was asked for, so a path list can't match it, and AdSense bars ads on error pages).
@@ -56,7 +60,7 @@ to do next" list to the tests where a result leads to a decision, and `TABLES` a
 are that guide's rows: change both together. The Dead Pixel Test page also renders
 `PixelVerdict`, a small form that turns what the visitor found into advice; it gives no
 pass/fail number on purpose. A tool with `guide` set shows that single link and drops the generic
-"Related guides" grid. Its thresholds must match the guide it links. All 28 indexed tools have a
+"Related guides" grid. Its thresholds must match the guide it links. All 28 tests have a
 results section; 27 of them set `guide`. The same pass/fail (or `terms`) text also rides into the
 full-screen test as the **"What to look for"** panel: `ToolPage` passes it to `ToolRunner` as
 `lookFor`, which provides `LookForContext`, and `FullscreenStage` adds the toggle to its overlay
@@ -64,7 +68,7 @@ for any test that has it. No own photos exist anywhere on the site yet.
 
 **Seven languages.** English lives at the root; Spanish, German, French, Portuguese (Brazil),
 Japanese and Korean live under `/es/`, `/de/`, `/fr/`, `/pt/`, `/ja/`, `/ko/` with the same slugs
-(`/es/dead-pixel-test/`). Only the homepage, `/tools` and the 28 indexed tests are translated:
+(`/es/dead-pixel-test/`). Only the homepage, `/tools` and the 28 tests are translated:
 guides, legal pages and the novelty pages are English-only, and a translated page links to the
 English URL for those, tagged "(in English)". See "Translations" under Architecture.
 
@@ -188,7 +192,7 @@ still have lint errors — always run `npm run lint` before pushing (CI runs bot
   links are plain `<a>`. The language folders are static names, not a `[lang]` segment, because a
   second dynamic segment at the root would collide with `[tool]`.
 - **Per-tool page — `toolRoute(lang)` in `ToolPage.tsx`** with `dynamicParams = false`:
-  English generates all 31 `TOOLS`, the other languages the 28 `INDEXED_TOOLS`.
+  English generates all 31 `TOOLS`, the other languages the 28 `TEST_TOOLS`.
 - **Translations — `src/i18n/`.** English is the source: `tools.ts`, `toolResults.ts`,
   `en/site.json` (nav, footer, page templates, all homepage copy) and `en/client.json` (strings
   inside the interactive tests). Each language has seven JSON files of the same shape:
@@ -260,7 +264,8 @@ still have lint errors — always run `npm run lint` before pushing (CI runs bot
   Keep `/privacy` in sync with whatever trackers actually load.
 - **Third-party tags:** Google AdSense: the `<meta name="google-adsense-account">` tag (via
   `siteMetadata()` in `SiteShell.tsx`) and `public/ads.txt` are site-wide; the `adsbygoogle.js`
-  script loads on English pages only, minus the noindexed ones (see the top of this file). The AdSense
+  script loads on English pages only, minus the novelty pages and the noindexed guides (see the top
+  of this file). The AdSense
   publisher ID (`ca-pub-7400069037778721`) and GA4 ID (`G-FC5ELM4BX8`) are hard-wired defaults in
   `SiteShell.tsx` / `Analytics.tsx` (IDs aren't secret); `NEXT_PUBLIC_GA_ID` only overrides GA if set.
 - **Search-engine ownership:** Google is verified by DNS (the `sc-domain` property) and Bing in

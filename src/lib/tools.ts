@@ -16,8 +16,12 @@ export interface ToolDef {
   description: string; // meta description (<=160 chars ideally)
   category: ToolCategory;
   icon: string; // emoji used in cards/nav
-  // Novelty pages (pranks, screensaver): served with a robots noindex, left out of the
-  // sitemap and the homepage, and listed on /tools under "Just for fun" only.
+  // Novelty pages (pranks, screensaver): not display tests. Left out of the homepage, the
+  // test counts and the translations, shown without ads, and listed on the English /tools
+  // under "Just for fun" only.
+  novelty?: boolean;
+  // Hidden from search engines: a robots noindex and no sitemap entry. The two pranks carry
+  // it. The screensaver does not: it is the page most search visitors land on.
   noindex?: boolean;
   // ISO YYYY-MM-DD: the last time this tool's own content changed — its copy here, its
   // TOOL_TIPS, or its test component. Drives the sitemap lastmod (and so the IndexNow
@@ -430,6 +434,7 @@ const BASE_TOOLS: ToolDef[] = [
     description:
       "Free fake broken screen prank. Show a realistic cracked screen, TV static, no-signal bars, a Windows blue screen or Mac kernel panic — tap to reveal it's fake.",
     category: "fun",
+    novelty: true,
     noindex: true,
     icon: "💥",
     updatedAt: "2026-10-01",
@@ -475,9 +480,9 @@ const BASE_TOOLS: ToolDef[] = [
     description:
       "Free online screensaver. Run matrix rain, a warp starfield, falling snow, 3D pipes, a big clock, or the classic bouncing DVD logo full-screen. No install.",
     category: "fun",
-    noindex: true,
+    novelty: true,
     icon: "✨",
-    updatedAt: "2026-10-01",
+    updatedAt: "2026-12-05",
     keywords: [
       "online screensaver",
       "matrix screensaver",
@@ -515,6 +520,7 @@ const BASE_TOOLS: ToolDef[] = [
     description:
       "Free boot screen simulator. Show a realistic Windows 10, Windows XP, or macOS startup screen full-screen — great for pranks, mock-ups, and videos.",
     category: "fun",
+    novelty: true,
     noindex: true,
     icon: "🔌",
     updatedAt: "2026-10-01",
@@ -1641,9 +1647,12 @@ export function getTool(slug: string): ToolDef | undefined {
   return TOOL_MAP[slug];
 }
 
-/** The tools search engines may index: everything except the novelty pages. */
+/** The display tests: every tool that is not a novelty page. Counts, listings, translations. */
+export const TEST_TOOLS: ToolDef[] = TOOLS.filter((t) => !t.novelty);
+/** The novelty pages (pranks, screensaver). */
+export const NOVELTY_TOOLS: ToolDef[] = TOOLS.filter((t) => t.novelty);
+/** The tools search engines may list: the tests, plus a novelty page without `noindex`. */
 export const INDEXED_TOOLS: ToolDef[] = TOOLS.filter((t) => !t.noindex);
-export const NOVELTY_TOOLS: ToolDef[] = TOOLS.filter((t) => t.noindex);
 
 export function toolsByCategory(tools: ToolDef[] = TOOLS): Record<ToolCategory, ToolDef[]> {
   const out: Record<ToolCategory, ToolDef[]> = {

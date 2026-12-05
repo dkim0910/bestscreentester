@@ -73,7 +73,8 @@ export function siteMetadata(lang: Lang): Metadata {
   };
 }
 
-// Noindexed pages get no ad script. Paths carry the trailing slash the site uses.
+// Novelty pages and noindexed guides get no ad script. Paths carry the trailing slash the
+// site uses.
 const NO_AD_PATHS = [
   ...NOVELTY_TOOLS.map((t) => `/${t.slug}/`),
   ...GUIDES.filter((g) => g.noindex).map((g) => `/blog/${g.slug}/`),
