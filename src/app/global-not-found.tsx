@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <SiteShell lang="en">
+    <SiteShell lang="en" ads={false}>
       <NotFound />
     </SiteShell>
   );
