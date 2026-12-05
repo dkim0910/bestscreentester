@@ -263,6 +263,13 @@ still have lint errors — always run `npm run lint` before pushing (CI runs bot
   script loads on English pages only, minus the noindexed ones (see the top of this file). The AdSense
   publisher ID (`ca-pub-7400069037778721`) and GA4 ID (`G-FC5ELM4BX8`) are hard-wired defaults in
   `SiteShell.tsx` / `Analytics.tsx` (IDs aren't secret); `NEXT_PUBLIC_GA_ID` only overrides GA if set.
+- **Search-engine ownership:** Google is verified by DNS (the `sc-domain` property) and Bing in
+  its own console, so their tags (`NEXT_PUBLIC_GSC_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`,
+  repo variables) normally stay empty. Naver Search Advisor uses the `naver-site-verification`
+  meta tag, hard-wired as `NAVER_VERIFICATION` in `SiteShell.tsx` (added 2026-12-05): it is
+  Naver's only proof of ownership, so keep it. `siteMetadata()` prints it on every page except
+  the 404 and `offline.html`. Naver does not read the sitemap by itself: it is submitted once in
+  the Naver console (요청 → 사이트맵 제출), and the IndexNow ping covers changed pages after that.
 
 ## Conventions
 
