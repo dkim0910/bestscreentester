@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INDEXED_TOOLS } from "@/lib/tools";
+import { TEST_TOOLS } from "@/lib/tools";
 import { LANGS, OG_LOCALE, isTranslatedPath, localePath, type Lang } from "@/i18n/config";
 
 export const SITE_NAME = "BestScreenTester";
@@ -60,7 +60,7 @@ export function absoluteUrl(path = ""): string {
   return `${base}${needsSlash && !withLeading.endsWith("/") ? `${withLeading}/` : withLeading}`;
 }
 
-const TRANSLATED_SLUGS = INDEXED_TOOLS.map((t) => t.slug);
+const TRANSLATED_SLUGS = TEST_TOOLS.map((t) => t.slug);
 
 /**
  * hreflang alternates for a page that exists in every language: one entry per language

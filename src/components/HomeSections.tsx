@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { INDEXED_TOOLS } from "@/lib/tools";
+import { TEST_TOOLS } from "@/lib/tools";
 import { SITE_NAME, OPERATOR_NAME, faqJsonLd } from "@/lib/seo";
 import { fmt, type Lang } from "@/i18n/config";
 import { getSite, href, isEnglishOnly } from "@/i18n";
@@ -191,7 +191,7 @@ export function HomeAnswersInFull({ lang }: { lang: Lang }) {
 export default function HomeSections({ lang }: { lang: Lang }) {
   const home = getSite(lang).home;
   const english = englishTag(lang);
-  const n = INDEXED_TOOLS.length;
+  const n = TEST_TOOLS.length;
   const faqs = home.faq.items.map((f) => ({ q: fmt(f.q, { site: SITE_NAME }), a: f.a }));
   return (
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-14 sm:space-y-20 sm:py-16">

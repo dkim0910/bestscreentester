@@ -11,7 +11,7 @@
 // Needs Node 22.18+ (it imports the .ts registries directly).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { INDEXED_TOOLS, getTips } from "../src/lib/tools.ts";
+import { TEST_TOOLS, getTips } from "../src/lib/tools.ts";
 import { getResults } from "../src/lib/toolResults.ts";
 
 // How many tests go in each chunk file. Chunks keep each file small enough to review.
@@ -24,7 +24,7 @@ function chunk(entries, parts) {
 }
 
 export function englishSource() {
-  const tools = INDEXED_TOOLS.map((t) => [
+  const tools = TEST_TOOLS.map((t) => [
     t.slug,
     {
       name: t.name,
@@ -37,7 +37,7 @@ export function englishSource() {
       tips: getTips(t.slug),
     },
   ]);
-  const results = INDEXED_TOOLS.map((t) => {
+  const results = TEST_TOOLS.map((t) => {
     const r = getResults(t.slug);
     if (!r) throw new Error(`No results section for ${t.slug}`);
     const { guide, ...text } = r;

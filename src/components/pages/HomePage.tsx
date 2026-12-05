@@ -4,7 +4,7 @@ import ToolCard, { TOOL_GRID } from "@/components/ToolCard";
 import ScreenReadout from "@/components/ScreenReadout";
 import QuickColors from "@/components/tools/QuickColors";
 import HomeSections, { HomeAnswers, HomeAnswersInFull, SectionHeading } from "@/components/HomeSections";
-import { INDEXED_TOOLS, toolsByCategory, type ToolCategory } from "@/lib/tools";
+import { TEST_TOOLS, toolsByCategory, type ToolCategory } from "@/lib/tools";
 import { SITE_NAME, pageMetadata } from "@/lib/seo";
 import { fmt, type Lang } from "@/i18n/config";
 import { getSite, getTools, href } from "@/i18n";
@@ -22,7 +22,7 @@ export function homeMetadata(lang: Lang): Metadata {
   return {
     ...pageMetadata({
       title: meta.homeTitle,
-      description: fmt(meta.homeDescription, { n: INDEXED_TOOLS.length }),
+      description: fmt(meta.homeDescription, { n: TEST_TOOLS.length }),
       path: "/",
       keywords: meta.homeKeywords,
       lang,
@@ -34,7 +34,7 @@ export function homeMetadata(lang: Lang): Metadata {
 export default function HomePage({ lang }: { lang: Lang }) {
   const site = getSite(lang);
   const t = site.home;
-  // The novelty pages (pranks, screensaver) are noindexed and live on /tools only.
+  // The novelty pages (pranks, screensaver) live on /tools only.
   const tools = getTools(lang);
   const byCat = toolsByCategory(tools);
   const order: ToolCategory[] = ["panel", "color", "motion", "fun"];

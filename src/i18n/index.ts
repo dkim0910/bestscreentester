@@ -6,7 +6,7 @@
 // Each other language has the same seven files under ./<lang>/. After changing English
 // text, run `node scripts/i18n-check.mjs` to see which translations are now missing or
 // out of shape. A slug or field with no translation falls back to English.
-import { INDEXED_TOOLS, getTips, type ToolDef, type ToolFaq } from "@/lib/tools";
+import { TEST_TOOLS, getTips, type ToolDef, type ToolFaq } from "@/lib/tools";
 import { getResults, type ToolResults } from "@/lib/toolResults";
 import { localePath, type Lang, type Locale } from "./config";
 import enSite from "./en/site.json";
@@ -114,8 +114,8 @@ const BUNDLES: Record<Locale, Bundle> = {
   },
 };
 
-/** Slugs that exist under a language prefix: every indexed test. */
-export const TRANSLATED_SLUGS: string[] = INDEXED_TOOLS.map((t) => t.slug);
+/** Slugs that exist under a language prefix: every test. */
+export const TRANSLATED_SLUGS: string[] = TEST_TOOLS.map((t) => t.slug);
 
 /** Link to `path` in `lang`; pages that exist in English only keep their English URL. */
 export function href(lang: Lang, path: string): string {
@@ -153,9 +153,9 @@ export function localizeTool(tool: ToolDef, lang: Lang): ToolDef {
   };
 }
 
-/** The indexed tests in `lang`, in registry order. */
+/** The tests in `lang`, in registry order. */
 export function getTools(lang: Lang): ToolDef[] {
-  return INDEXED_TOOLS.map((t) => localizeTool(t, lang));
+  return TEST_TOOLS.map((t) => localizeTool(t, lang));
 }
 
 export function getTipsFor(lang: Lang, slug: string): string[] {

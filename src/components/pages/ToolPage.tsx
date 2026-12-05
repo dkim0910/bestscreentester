@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getTool, TOOLS, INDEXED_TOOLS } from "@/lib/tools";
+import { getTool, TOOLS, TEST_TOOLS } from "@/lib/tools";
 import { pageMetadata, faqJsonLd, howToJsonLd, breadcrumbJsonLd, webAppJsonLd } from "@/lib/seo";
 import { getGuidesForTool, getGuide } from "@/lib/guides";
 import ToolRunner from "@/components/tools/ToolRunner";
@@ -11,13 +11,13 @@ import { fmt, type Lang } from "@/i18n/config";
 import { getSite, getResultsFor, getTipsFor, getTools, href, localizeTool } from "@/i18n";
 
 // A test page in any language. Routes: src/app/(en)/[tool]/page.tsx (all 30 tools) and
-// src/app/(intl)/<lang>/[tool]/page.tsx (the indexed tests only: the novelty pages are
+// src/app/(intl)/<lang>/[tool]/page.tsx (the tests only: the novelty pages are
 // not translated). `toolRoute(lang)` returns what such a route file re-exports.
 
 type Params = { params: Promise<{ tool: string }> };
 
 export function toolRoute(lang: Lang) {
-  const slugs = (lang === "en" ? TOOLS : INDEXED_TOOLS).map((t) => t.slug);
+  const slugs = (lang === "en" ? TOOLS : TEST_TOOLS).map((t) => t.slug);
 
   function find(slug: string) {
     const tool = slugs.includes(slug) ? getTool(slug) : undefined;
@@ -58,12 +58,12 @@ function ToolPage({ lang, slug }: { lang: Lang; slug: string }) {
   // Guides exist in English only; a translated page says so next to each guide link.
   const english = lang === "en" ? "" : ` (${site.common.inEnglish})`;
 
-  // Novelty pages only cross-link each other; indexed pages don't point at them.
+  // Novelty pages only cross-link each other; the tests don't point at them.
   const related = TOOLS.filter(
     (other) =>
       other.category === tool.category &&
       other.slug !== tool.slug &&
-      Boolean(other.noindex) === Boolean(tool.noindex),
+      Boolean(other.novelty) === Boolean(tool.novelty),
   )
     .slice(0, 4)
     .map((other) => localizeTool(other, lang));
@@ -128,7 +128,7 @@ function ToolPage({ lang, slug }: { lang: Lang; slug: string }) {
 
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">{tool.noindex ? site.toolsPage.funTitle : site.categories[tool.category]}</div>
+          <div className="eyebrow">{tool.novelty ? site.toolsPage.funTitle : site.categories[tool.category]}</div>
           <h1 className="mt-2 text-[clamp(1.625rem,8.5vw,1.875rem)] leading-[1.2] font-bold tracking-tight wrap-break-word sm:text-[2.5rem] sm:leading-tight">{tool.title}</h1>
           <p className="mt-2 text-lg text-foreground/65">{tool.tagline}</p>
         </div>
