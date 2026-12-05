@@ -21,6 +21,12 @@ import { getClientDict, getSite, TRANSLATED_SLUGS } from "@/i18n";
 
 const ADSENSE_CLIENT = "ca-pub-7400069037778721";
 
+// Naver Search Advisor ownership tag (HTML-tag method, added 2026-12-05). Unlike the
+// Google and Bing tokens below, this tag is Naver's only proof that we own the site, so
+// it ships with every build: removing it drops the ownership. The value is public: it is
+// printed in every page's <head>.
+const NAVER_VERIFICATION = "1d5092ecfdeaef83c40ed4ea02ffb2b5bd78123b";
+
 // What <html lang> says. Portuguese is written for Brazil.
 const HTML_LANG: Record<Lang, string> = {
   en: "en",
@@ -50,15 +56,19 @@ export function siteMetadata(lang: Lang): Metadata {
     robots: { index: true, follow: true },
     // Google AdSense site verification (rendered into every page's <head>).
     other: { "google-adsense-account": ADSENSE_CLIENT },
-    // Both properties are currently verified out-of-band (Google via a DNS TXT record on
-    // the sc-domain property, Bing via its own verification), so neither tag is required.
-    // These stay as an optional fallback if a verification ever needs re-establishing;
-    // set the token in CI to make one ship. See .env.example.
+    // Google and Bing are currently verified out-of-band (Google via a DNS TXT record on
+    // the sc-domain property, Bing via its own verification), so neither of their tags is
+    // required. They stay as an optional fallback if a verification ever needs
+    // re-establishing; set the token in CI to make one ship. See .env.example.
+    // Naver's tag always ships (see NAVER_VERIFICATION above).
     verification: {
       google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
-      other: process.env.NEXT_PUBLIC_BING_VERIFICATION
-        ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }
-        : {},
+      other: {
+        "naver-site-verification": NAVER_VERIFICATION,
+        ...(process.env.NEXT_PUBLIC_BING_VERIFICATION
+          ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }
+          : {}),
+      },
     },
   };
 }
