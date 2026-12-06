@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Generates a branded 1200x630 illustration per tool and per guide into
-// public/og/{tools,guides}/<slug>.png. Each image shows a schematic mini-screen
-// displaying that page's actual test pattern, in the site's dark theme.
+// Generates a branded 1200x630 illustration per tool, per guide and per screensaver
+// effect page into public/og/{tools,guides,screensaver}/<slug>.png. Each image shows a
+// schematic mini-screen displaying that page's actual test pattern, in the site's dark theme.
 // Deterministic: same inputs -> same pixels. Re-run after adding a tool/guide.
 import { readFileSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
@@ -15,12 +15,27 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 // ---------- source parsing ----------
 const toolsSrc = readFileSync("src/lib/tools.ts", "utf-8");
 const guidesSrc = readFileSync("src/lib/guides.ts", "utf-8");
+const screensaversSrc = readFileSync("src/lib/screensavers.ts", "utf-8");
 const CAT = { panel: "Panel & Backlight", color: "Color & Calibration", motion: "Motion & Timing", fun: "Fun & Utilities" };
 const tools = [...toolsSrc.matchAll(/\n    slug: "([^"]+)",\n    name: "([^"]+)",\n    title: "([^"]+)",[\s\S]*?category: "([^"]+)"/g)]
   .map((m) => ({ slug: m[1], title: m[3], label: CAT[m[4]] }));
 const guides = [...guidesSrc.matchAll(/\n    slug: "([^"]+)",\n    title: "([^"]+)",/g)]
   .map((m) => ({ slug: m[1], title: m[2], label: "Guide" }));
-if (tools.length !== 31 || guides.length !== 50) throw new Error(`parse: ${tools.length} tools, ${guides.length} guides`);
+// The screensaver effect pages (/screensaver/<slug>/); screensavers.ts keeps these four fields first.
+const effects = [...screensaversSrc.matchAll(/\n    slug: "([^"]+)",\n    frame: \d+,\n    name: "[^"]+",\n    title: "([^"]+)",/g)]
+  .map((m) => ({ slug: m[1], title: m[2], label: "Screensaver" }));
+if (tools.length !== 31 || guides.length !== 50 || effects.length !== 6)
+  throw new Error(`parse: ${tools.length} tools, ${guides.length} guides, ${effects.length} screensavers`);
+
+// Seeded random numbers (mulberry32), so the scattered motifs below are the same every run.
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 // The Frame Rate Comparison car (src/components/tools/FrameRateTool.tsx), wheels merged in.
 const CAR = [
@@ -195,6 +210,71 @@ Object.assign(M, {
   },
 });
 
+// Screensaver effects (src/components/tools/ScreensaverTool.tsx, pipes3d.ts).
+Object.assign(M, {
+  matrix: (x, y, w, h) => { // columns of falling glyphs: a bright head and a fading trail
+    const rnd = rng(11), fs = Math.max(12, Math.round(h / 15)), cols = Math.ceil(w / fs), rows = Math.ceil(h / fs);
+    const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/>`;
+    for (let c = 0; c < cols; c++) {
+      const head = Math.floor(rnd() * rows * 1.4), len = 6 + Math.floor(rnd() * 10);
+      for (let k = 0; k < len; k++) {
+        const r = head - k;
+        const ch = chars[Math.floor(rnd() * chars.length)];
+        if (r < 0 || r >= rows) continue;
+        const fill = k === 0 ? "#caffd6" : `rgba(34,255,102,${(1 - k / len).toFixed(2)})`;
+        out += `<text x="${x + c * fs}" y="${y + (r + 1) * fs}" font-family="Courier New, monospace" font-size="${fs}" font-weight="700" fill="${fill}">${ch}</text>`;
+      }
+    }
+    return out;
+  },
+  starfield: (x, y, w, h) => { // streaks flying out from the centre, longer and brighter near the edges
+    const rnd = rng(23), cx = x + w / 2, cy = y + h / 2, R = Math.hypot(w, h) / 2;
+    let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/>`;
+    for (let i = 0; i < 170; i++) {
+      const a = rnd() * Math.PI * 2, d = R * (0.04 + rnd() ** 1.6 * 0.96), len = d * 0.18;
+      const col = ["255,255,255", "255,255,255", "205,218,255", "255,240,214"][Math.floor(rnd() * 4)];
+      const op = Math.min(1, 0.25 + d / R);
+      out += `<line x1="${(cx + Math.cos(a) * d).toFixed(1)}" y1="${(cy + Math.sin(a) * d).toFixed(1)}" x2="${(cx + Math.cos(a) * (d + len)).toFixed(1)}" y2="${(cy + Math.sin(a) * (d + len)).toFixed(1)}" stroke="rgba(${col},${op.toFixed(2)})" stroke-width="${Math.max(0.8, (d / R) * 3.2).toFixed(1)}" stroke-linecap="round"/>`;
+    }
+    return out;
+  },
+  snow: (x, y, w, h) => { // flakes on a night sky; bigger ones are nearer, so brighter
+    const rnd = rng(5), k = h / 300;
+    let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#060912"/>`;
+    for (let i = 0; i < 130; i++) {
+      const r = (1 + rnd() * rnd() * 3) * k * 1.3;
+      out += `<circle cx="${(x + rnd() * w).toFixed(1)}" cy="${(y + rnd() * h).toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${Math.min(1, 0.45 + (r / k) * 0.15).toFixed(2)}"/>`;
+    }
+    return out;
+  },
+  pipes: (x, y, w, h) => { // three lit tubes turning at right angles, with ball joints
+    const pipes = [
+      { c: "#37b6e6", s: 0.045, pts: [[0.12, -0.1], [0.12, 0.42], [0.46, 0.42], [0.46, 0.86], [1.1, 0.86]] },
+      { c: "#e6443b", s: 0.07, pts: [[-0.1, 0.68], [0.3, 0.68], [0.3, 0.22], [0.66, 0.22], [0.66, 0.56], [1.1, 0.56]] },
+      { c: "#3bd17a", s: 0.06, pts: [[0.84, 1.1], [0.84, 0.12], [1.1, 0.12]] },
+    ];
+    const P = ([px, py]) => `${(x + px * w).toFixed(1)},${(y + py * h).toFixed(1)}`;
+    let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/><defs>` + pipes.map((p, i) =>
+      `<radialGradient id="pb${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${p.c}"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></radialGradient>`).join("") + "</defs>";
+    pipes.forEach((p, i) => {
+      const sw = p.s * h, line = p.pts.map(P).join(" ");
+      out += `<polyline points="${line}" fill="none" stroke="${p.c}" stroke-width="${sw.toFixed(1)}"/>`;
+      out += `<polyline points="${line}" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="${(sw * 0.3).toFixed(1)}" transform="translate(${(sw * 0.3).toFixed(1)},${(sw * 0.3).toFixed(1)})"/>`;
+      out += `<polyline points="${line}" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="${(sw * 0.18).toFixed(1)}" transform="translate(${(-sw * 0.18).toFixed(1)},${(-sw * 0.18).toFixed(1)})"/>`;
+      out += p.pts.slice(1, -1).map((pt) => { const [cx, cy] = P(pt).split(",");
+        return `<circle cx="${cx}" cy="${cy}" r="${(sw * 0.85).toFixed(1)}" fill="url(#pb${i})"/>`; }).join("");
+    });
+    return out;
+  },
+  clock: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/>
+    <text x="${x + w / 2}" y="${y + h * 0.52}" font-family="${FONT}" font-size="${Math.round(w / 5)}" font-weight="300" fill="${FG}" text-anchor="middle">10:09:41</text>
+    <rect x="${x + w * 0.34}" y="${y + h * 0.66}" width="${w * 0.32}" height="${Math.max(6, h * 0.035)}" rx="${Math.max(3, h * 0.0175)}" fill="rgba(232,234,237,0.45)"/>`,
+});
+const EFFECT_MOTIF = {
+  "3d-pipes": "pipes", matrix: "matrix", "dvd-logo": "dvd", starfield: "starfield", snow: "snow", clock: "clock",
+};
+
 const TOOL_MOTIF = {
   "dead-pixel-test": "pixels", "color-test": "rgb", "black-screen": "black", "white-screen": "white",
   "backlight-bleed-test": "bleed", "greyscale-test": "greysteps", "color-gradient-test": "gradient",
@@ -259,10 +339,12 @@ function svgFor({ title, label, motif }) {
 // ---------- render ----------
 mkdirSync("public/og/tools", { recursive: true });
 mkdirSync("public/og/guides", { recursive: true });
+mkdirSync("public/og/screensaver", { recursive: true });
 let total = 0;
 for (const { list, dir } of [
   { list: tools.map((t) => ({ ...t, motif: TOOL_MOTIF[t.slug] })), dir: "tools" },
   { list: guides.map((g) => ({ ...g, motif: guideMotif(g.slug) })), dir: "guides" },
+  { list: effects.map((e) => ({ ...e, motif: EFFECT_MOTIF[e.slug] })), dir: "screensaver" },
 ]) {
   for (const item of list) {
     if (!M[item.motif]) throw new Error(`no motif for ${item.slug}`);
@@ -274,12 +356,14 @@ for (const { list, dir } of [
 // ---------- hover previews ----------
 // Full-bleed pattern only — no text, no chrome. These are what the tool cards
 // show on hover: the actual test pattern the page will display.
-mkdirSync("public/previews", { recursive: true });
-for (const t of tools) {
-  const motif = TOOL_MOTIF[t.slug];
+mkdirSync("public/previews/screensaver", { recursive: true });
+for (const { motif, file } of [
+  ...tools.map((t) => ({ motif: TOOL_MOTIF[t.slug], file: `${t.slug}.png` })),
+  ...effects.map((e) => ({ motif: EFFECT_MOTIF[e.slug], file: `screensaver/${e.slug}.png` })),
+]) {
   const svg = `<svg width="640" height="400" xmlns="http://www.w3.org/2000/svg">
     <rect width="640" height="400" fill="${BG}"/>${M[motif](0, 0, 640, 400)}</svg>`;
-  await sharp(Buffer.from(svg)).png({ compressionLevel: 9, palette: true }).toFile(`public/previews/${t.slug}.png`);
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9, palette: true }).toFile(`public/previews/${file}`);
   total++;
 }
 console.log(`generated ${total} images`);

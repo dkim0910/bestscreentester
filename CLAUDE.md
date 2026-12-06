@@ -41,6 +41,20 @@ guides". Use `TEST_TOOLS` (28) for public counts, listings and translations, `IN
 what search engines may list, `TOOLS` (31) for routing. Two more guides (`what-causes-dead-pixels`,
 `how-to-clean-your-monitor-safely`) carry `noindex` for low search impressions and behave the same.
 
+**Each screensaver effect also has its own page** (2026-12-06): `/screensaver/3d-pipes/`,
+`/matrix/`, `/dvd-logo/`, `/starfield/`, `/snow/`, `/clock/`, all under `/screensaver/`. They are
+not tools: the data (copy, how-to, FAQ, sources, `frame` = the effect's index in
+`ScreensaverTool`'s `LABELS`) lives in `src/lib/screensavers.ts`, the route is
+`src/app/(en)/screensaver/[effect]/page.tsx` → `ScreensaverPage.tsx`, and each runs the hub's
+`ScreensaverTool` opened on its effect (`initialFrame` → `FullscreenStage`'s `initialIndex`).
+English only, indexed, in the sitemap (own `updatedAt`), no ads. The hub `/screensaver/` itself is
+still the `[tool]` route (the `screensaver/` folder has no page, so it claims only the two-segment
+paths) and lists the six via `ScreensaverEffectList`. Hub and effect pages also carry
+`CheckYourScreen` (`ScreensaverLinks.tsx`): a sidebar panel linking the burn-in, dead-pixel and
+backlight-bleed tests, since screensaver visitors otherwise never see a test. The DVD effect counts
+corner hits (both walls within 4 CSS px, resize clamps ignored); a simulation of the same rule gave
+a few per hour on desktop screen sizes and ~30 on a phone.
+
 **Merged guides forward to their keeper.** A guide with `mergedInto` (always with `noindex`) keeps
 its URL but renders only a meta-refresh and a link to the target, with the target as canonical —
 GitHub Pages can't send a 301. `what-is-ips-glow` and `backlight-bleed-vs-ips-glow` were folded
@@ -229,11 +243,13 @@ still have lint errors — always run `npm run lint` before pushing (CI runs bot
 - **SEO is the product's growth engine.** Tool pages and guides must stay static. Helpers in
   `src/lib/seo.ts` (`pageMetadata`, `faqJsonLd`, `howToJsonLd`, `articleJsonLd`), plus
   `sitemap.ts` / `robots.ts` (both `export const dynamic = "force-static"`). OG images are static
-  files — no runtime image generation under static export: one per tool and per guide in
-  `public/og/{tools,guides}/<slug>.png`, with `public/og.png` as the fallback for every other page.
-  `scripts/generate-og-images.mjs` (uses `sharp`) writes them and the `public/previews/<slug>.png`
-  thumbnails `ToolCard` shows; re-run it after adding a tool or guide, and bump the tool/guide
-  counts it asserts near the top (31 tools, 50 guides) or it throws.
+  files — no runtime image generation under static export: one per tool, per guide and per
+  screensaver effect in `public/og/{tools,guides,screensaver}/<slug>.png`, with `public/og.png` as
+  the fallback for every other page. `scripts/generate-og-images.mjs` (uses `sharp`) writes them and
+  the `public/previews/<slug>.png` (and `previews/screensaver/<slug>.png`) thumbnails `ToolCard`
+  shows; re-run it after adding a tool, guide or effect, and bump the counts it asserts near the top
+  (31 tools, 50 guides, 6 screensavers) or it throws. It reads `screensavers.ts` by regex, so keep
+  `slug`, `frame`, `name`, `title` as each effect's first four fields.
 - **PWA / offline.** `src/app/manifest.ts` (force-static) → `/manifest.webmanifest`, linked on every
   page by Next; icons in `public/icons/` from `scripts/generate-pwa-icons.mjs` (paints out the
   sparkle mark in `public/logo.png`'s corner). The service worker is **generated**:

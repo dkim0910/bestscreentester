@@ -11,6 +11,7 @@ interface BounceOpts {
   size: number;
 }
 
+// Frame order. Each effect's page (src/lib/screensavers.ts) names its index here as `frame`.
 const LABELS = ["Matrix", "Starfield", "Snow", "Pipes", "Clock", "DVD Logo"];
 
 type MatrixCharset = "jp" | "en";
@@ -618,9 +619,15 @@ const DVD_ASPECT = 602 / 273;
 // big logo on a phone was wider than the screen, hit both walls every frame, and the
 // color changed at the refresh rate — a strobe. At half, it always has room to travel.
 const DVD_MAX_FRACTION = 0.5;
+// A corner hit: the logo touches one wall while within this many CSS px of the other.
+// About one frame's travel at normal speed, i.e. what the eye reads as "the corner".
+const DVD_CORNER_TOLERANCE = 4;
 
-function useBouncing(optsRef: React.RefObject<BounceOpts>) {
-  const state = useRef({ x: 80, y: 80, vx: 150, vy: 120, hue: 0, last: 0 });
+function useBouncing(
+  optsRef: React.RefObject<BounceOpts>,
+  onCorner: (update: (count: number) => number) => void,
+) {
+  const state = useRef({ x: 80, y: 80, vx: 150, vy: 120, hue: 0, last: 0, w: 0, h: 0, corner: -1 });
   const logoRef = useRef<HTMLImageElement | null>(null);
   const tintRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -672,6 +679,20 @@ function useBouncing(optsRef: React.RefObject<BounceOpts>) {
       hit = true;
     }
     if (hit) s.hue = (s.hue + 47) % 360;
+
+    // A resize (entering or leaving full-screen) clamps the logo into the new box, often
+    // against two walls at once: that's not a corner hit. One hit per corner visit.
+    const resized = s.w !== width || s.h !== height;
+    s.w = width;
+    s.h = height;
+    if (hit && !resized && t - s.corner > 0.5) {
+      const nearX = s.x <= DVD_CORNER_TOLERANCE || s.x + w >= width - DVD_CORNER_TOLERANCE;
+      const nearY = s.y <= DVD_CORNER_TOLERANCE || s.y + h >= height - DVD_CORNER_TOLERANCE;
+      if (nearX && nearY) {
+        s.corner = t;
+        onCorner((c) => c + 1);
+      }
+    }
 
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, width, height);
@@ -752,8 +773,16 @@ function PipesView({
   return <canvas ref={canvasRef} className="h-full w-full" />;
 }
 
-export default function ScreensaverTool({ tool }: { tool: ToolDef }) {
+export default function ScreensaverTool({
+  tool,
+  initialFrame = 0,
+}: {
+  tool: ToolDef;
+  /** The effect the preview opens on (LABELS index). */
+  initialFrame?: number;
+}) {
   const [speed, setSpeed] = useState(1);
+  const [corners, setCorners] = useState(0);
   const [size, setSize] = useState(1.4);
   const [charset, setCharset] = useState<MatrixCharset>("jp");
   const [matrixSpeed, setMatrixSpeed] = useState(1);
@@ -795,7 +824,7 @@ export default function ScreensaverTool({ tool }: { tool: ToolDef }) {
   const snow = useSnow(snowRef);
   const pipes = usePipes(pipeRef);
   const clock = useClock(clockRef);
-  const bouncing = useBouncing(optsRef);
+  const bouncing = useBouncing(optsRef, setCorners);
 
   const drawers = [matrix, starfield, snow, pipes, clock, bouncing];
 
@@ -951,6 +980,9 @@ export default function ScreensaverTool({ tool }: { tool: ToolDef }) {
               aria-label="DVD logo size"
             />
           </label>
+          <span aria-live="polite" className="tabular-nums">
+            Corners: {corners}
+          </span>
         </span>
       );
     }
@@ -961,6 +993,7 @@ export default function ScreensaverTool({ tool }: { tool: ToolDef }) {
     <FullscreenStage
       tool={tool}
       frameCount={LABELS.length}
+      initialIndex={initialFrame}
       keepAwake={keepAwake}
       startLabel="Start screensaver"
       frameLabel={(i) => LABELS[i]}

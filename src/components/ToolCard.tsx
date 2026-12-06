@@ -14,19 +14,24 @@ export const TOOL_GRID = "grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3";
  * One test in a listing: a thumbnail of the pattern it displays, its name and summary.
  * `compact` is the small version for narrow columns (the tool page sidebar).
  * Pass the tool already localized, with `lang` so the link stays in that language.
+ * `link` and `image` point the row somewhere else (the screensaver effect pages).
  */
 export default function ToolCard({
   tool,
   compact = false,
   lang = "en",
+  link,
+  image,
 }: {
-  tool: ToolDef;
+  tool: Pick<ToolDef, "slug" | "name" | "tagline">;
   compact?: boolean;
   lang?: Lang;
+  link?: string;
+  image?: string;
 }) {
   return (
     <Link
-      href={href(lang, `/${tool.slug}`)}
+      href={link ?? href(lang, `/${tool.slug}`)}
       className={`group grid items-center border-b border-border ${
         compact
           ? "grid-cols-[4.5rem_minmax(0,1fr)] gap-3.5 py-3.5"
@@ -40,7 +45,7 @@ export default function ToolCard({
         }`}
       >
         <Image
-          src={`/previews/${tool.slug}.png`}
+          src={image ?? `/previews/${tool.slug}.png`}
           alt=""
           fill
           sizes={compact ? "72px" : "128px"}
