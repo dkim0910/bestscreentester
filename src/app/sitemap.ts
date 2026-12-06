@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { INDEXED_TOOLS, TEST_TOOLS, type ToolDef } from "@/lib/tools";
 import { GUIDES } from "@/lib/guides";
+import { SCREENSAVER_EFFECTS } from "@/lib/screensavers";
 import { absoluteUrl, languageAlternates, PAGE_UPDATED, SITE_UPDATED } from "@/lib/seo";
 import { I18N_UPDATED, LOCALES } from "@/i18n/config";
 import { href } from "@/i18n";
@@ -34,6 +35,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // An indexed novelty page (the screensaver) exists in English only: one entry, no
   // language alternates.
   const englishOnlyToolRoutes: MetadataRoute.Sitemap = INDEXED_TOOLS.filter((t) => t.novelty).map(toolRoute);
+  // Each screensaver effect's own page, /screensaver/<effect>/: English only too.
+  const screensaverRoutes: MetadataRoute.Sitemap = SCREENSAVER_EFFECTS.map((e) => ({
+    url: absoluteUrl(`/screensaver/${e.slug}`),
+    lastModified: e.updatedAt,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
 
   // Guides carry their own dates, so lastmod reflects real content changes instead of
   // resetting to the build timestamp on every deploy.
@@ -64,5 +72,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
-  return [...withAlternates, ...englishOnlyToolRoutes, ...staticRoutes.slice(2), ...postRoutes, ...localized];
+  return [
+    ...withAlternates,
+    ...englishOnlyToolRoutes,
+    ...screensaverRoutes,
+    ...staticRoutes.slice(2),
+    ...postRoutes,
+    ...localized,
+  ];
 }

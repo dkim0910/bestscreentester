@@ -482,7 +482,7 @@ const BASE_TOOLS: ToolDef[] = [
     category: "fun",
     novelty: true,
     icon: "✨",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-06",
     keywords: [
       "online screensaver",
       "matrix screensaver",

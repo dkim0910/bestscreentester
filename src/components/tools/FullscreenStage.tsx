@@ -63,6 +63,8 @@ interface FullscreenStageProps {
    * for the first few seconds of the test, then faded out (`.stage-notice`).
    */
   notice?: string;
+  /** The frame the preview opens on (a screensaver effect page opens on its effect). */
+  initialIndex?: number;
 }
 
 const FullscreenStage = forwardRef<StageHandle, FullscreenStageProps>(function FullscreenStage(
@@ -79,6 +81,7 @@ const FullscreenStage = forwardRef<StageHandle, FullscreenStageProps>(function F
     tapNavigation = true,
     previewScrim = true,
     notice,
+    initialIndex = 0,
   },
   ref,
 ) {
@@ -90,7 +93,7 @@ const FullscreenStage = forwardRef<StageHandle, FullscreenStageProps>(function F
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [active, setActive] = useState(false);
-  const [index, setIndexState] = useState(0);
+  const [index, setIndexState] = useState(initialIndex);
   const [overlay, setOverlay] = useState(true);
 
   const clamp = useCallback(

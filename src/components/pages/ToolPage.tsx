@@ -7,10 +7,11 @@ import { getGuidesForTool, getGuide } from "@/lib/guides";
 import ToolRunner from "@/components/tools/ToolRunner";
 import PixelVerdict from "@/components/tools/PixelVerdict";
 import ToolCard from "@/components/ToolCard";
+import { ScreensaverEffectList, CheckYourScreen } from "@/components/ScreensaverLinks";
 import { fmt, type Lang } from "@/i18n/config";
 import { getSite, getResultsFor, getTipsFor, getTools, href, localizeTool } from "@/i18n";
 
-// A test page in any language. Routes: src/app/(en)/[tool]/page.tsx (all 30 tools) and
+// A test page in any language. Routes: src/app/(en)/[tool]/page.tsx (all 31 tools) and
 // src/app/(intl)/<lang>/[tool]/page.tsx (the tests only: the novelty pages are
 // not translated). `toolRoute(lang)` returns what such a route file re-exports.
 
@@ -174,6 +175,14 @@ function ToolPage({ lang, slug }: { lang: Lang; slug: string }) {
               ))}
             </ol>
           </section>
+
+          {/* The screensaver hub links each effect's own page (src/lib/screensavers.ts). */}
+          {tool.slug === "screensaver" && (
+            <ScreensaverEffectList
+              heading="Each screensaver on its own page"
+              intro="Every effect also has a page of its own that opens straight on it, with its settings and its history explained."
+            />
+          )}
 
           {results && (
             <section>
@@ -353,6 +362,8 @@ function ToolPage({ lang, slug }: { lang: Lang; slug: string }) {
               </ul>
             </section>
           )}
+
+          {tool.slug === "screensaver" && <CheckYourScreen />}
 
           {related.length > 0 && (
             <section className="panel px-5 pt-4">

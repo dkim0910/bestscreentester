@@ -8,6 +8,7 @@ import Analytics from "@/components/Analytics";
 import AdSenseScript from "@/components/AdSenseScript";
 import ServiceWorker from "@/components/ServiceWorker";
 import { NOVELTY_TOOLS } from "@/lib/tools";
+import { SCREENSAVER_EFFECTS } from "@/lib/screensavers";
 import { GUIDES } from "@/lib/guides";
 import { SITE_NAME, siteUrl, siteJsonLd } from "@/lib/seo";
 import type { Lang } from "@/i18n/config";
@@ -73,10 +74,11 @@ export function siteMetadata(lang: Lang): Metadata {
   };
 }
 
-// Novelty pages and noindexed guides get no ad script. Paths carry the trailing slash the
-// site uses.
+// Novelty pages (the screensaver effect pages included) and noindexed guides get no ad
+// script. Paths carry the trailing slash the site uses.
 const NO_AD_PATHS = [
   ...NOVELTY_TOOLS.map((t) => `/${t.slug}/`),
+  ...SCREENSAVER_EFFECTS.map((e) => `/screensaver/${e.slug}/`),
   ...GUIDES.filter((g) => g.noindex).map((g) => `/blog/${g.slug}/`),
 ];
 
